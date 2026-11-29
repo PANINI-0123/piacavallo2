@@ -227,6 +227,9 @@ header.glass-panel{box-shadow:0 0 calc(var(--hype)*60px) rgba(236,72,153,calc(va
             <button onclick="switchTab('storia')" id="tab-btn-storia" class="tab-btn px-4 py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 text-slate-400 hover:text-white">
                 <i class="fa-solid fa-scroll"></i> Cronologia
             </button>
+            <button onclick="switchTab('meteo')" id="tab-btn-meteo" class="tab-btn px-4 py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-cloud-sun"></i> Meteo
+            </button>
             <button onclick="switchTab('chat')" id="tab-btn-chat" class="tab-btn px-4 py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 text-slate-400 hover:text-white">
                 <i class="fa-solid fa-comments"></i> Chat <span id="chat-dot" class="hidden inline-block w-2 h-2 rounded-full bg-rose-400"></span>
             </button>
@@ -264,6 +267,15 @@ header.glass-panel{box-shadow:0 0 calc(var(--hype)*60px) rgba(236,72,153,calc(va
                 </div>
                 <div id="trip-slot" class="max-w-xl mx-auto"></div>
             </div>
+            <div class="glass-panel rounded-2xl p-5 border border-indigo-500/20">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="font-bold text-indigo-300"><i class="fa-solid fa-map mr-2"></i>Skimap di Piancavallo</h3>
+                    <button onclick="openMap()" class="text-xs font-semibold text-indigo-300 hover:text-indigo-200">Ingrandisci →</button>
+                </div>
+                <button id="skimap-box" onclick="openMap()" class="block w-full rounded-xl overflow-hidden border border-slate-700 bg-slate-900/60">
+                    <img id="skimap-img" src="skimap.jpg" alt="Mappa delle piste di Piancavallo" class="w-full h-auto">
+                </button>
+            </div>
             <div class="grid md:grid-cols-3 gap-6">
                 <div class="glass-panel rounded-2xl p-5 border border-indigo-500/20">
                     <h3 class="font-bold text-indigo-300 mb-2"><i class="fa-solid fa-person-skiing mr-2"></i>Piste</h3>
@@ -273,10 +285,11 @@ header.glass-panel{box-shadow:0 0 calc(var(--hype)*60px) rgba(236,72,153,calc(va
                 <div class="glass-panel rounded-2xl p-5 border border-cyan-500/20">
                     <h3 class="font-bold text-cyan-300 mb-2"><i class="fa-solid fa-satellite-dish mr-2"></i>Radar del gruppo</h3>
                     <button onclick="switchTab('liste')" class="w-full flex justify-between gap-3 text-left py-1.5 border-b border-slate-800 last:border-0"><span class="text-xs text-slate-400 shrink-0">Spesa</span><span id="live-spesa" class="text-xs text-slate-200 truncate min-w-0">-</span></button><button onclick="switchTab('obiettivi')" class="w-full flex justify-between gap-3 text-left py-1.5 border-b border-slate-800 last:border-0"><span class="text-xs text-slate-400 shrink-0">Obiettivi</span><span id="live-obj" class="text-xs text-slate-200 truncate min-w-0">-</span></button><button onclick="switchTab('mappa')" class="w-full flex justify-between gap-3 text-left py-1.5 border-b border-slate-800 last:border-0"><span class="text-xs text-slate-400 shrink-0">Posti letto</span><span id="live-letti" class="text-xs text-slate-200 truncate min-w-0">-</span></button><button onclick="switchTab('storia')" class="w-full flex justify-between gap-3 text-left py-1.5 border-b border-slate-800 last:border-0"><span class="text-xs text-slate-400 shrink-0">Ultima modifica</span><span id="live-hist" class="text-xs text-slate-200 truncate min-w-0">-</span></button><button onclick="switchTab('chat')" class="w-full flex justify-between gap-3 text-left py-1.5 border-b border-slate-800 last:border-0"><span class="text-xs text-slate-400 shrink-0">Ultimo messaggio</span><span id="live-chat" class="text-xs text-slate-200 truncate min-w-0">-</span></button>
+                    <button onclick="switchTab('meteo')" class="w-full flex justify-between gap-3 text-left py-1.5 border-b border-slate-800 last:border-0"><span class="text-xs text-slate-400 shrink-0">Meteo</span><span id="live-meteo" class="text-xs text-slate-200 truncate min-w-0">-</span></button>
                 </div>
                 <div class="glass-panel rounded-2xl p-5 border border-pink-500/20">
                     <h3 class="font-bold text-pink-300 mb-2"><i class="fa-solid fa-sack-dollar mr-2"></i>Budget</h3>
-                    <p class="text-sm text-slate-300">Stima base di 92–97 € a testa: viveri 20 €, noleggio 50–55 €, skipass 22 €. L'assicurazione (6 €) e gli extra si sommano.</p>
+                    <p class="text-sm text-slate-300">Stima base di 92–97 € a testa: viveri 20 €, noleggio 50–55 €, skipass 22 €. L'assicurazione (3,50 €) e gli extra si sommano.</p>
                     <button onclick="switchTab('calcolatore')" class="mt-3 text-xs font-semibold text-pink-300 hover:text-pink-200">Apri il calcolatore →</button>
                 </div>
             </div>
@@ -552,6 +565,23 @@ header.glass-panel{box-shadow:0 0 calc(var(--hype)*60px) rgba(236,72,153,calc(va
             </div>
         </section>
 
+        <section id="tab-meteo" class="tab-content hidden space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold flex items-center gap-2"><i class="fa-solid fa-cloud-sun text-cyan-400"></i> Meteo a Piancavallo</h2>
+                <p class="text-xs text-slate-400">Previsioni in quota (circa 1.270 m), aggiornate ogni 30 minuti.</p>
+            </div>
+            <div id="meteo-now" class="glass-panel rounded-2xl p-5 border border-cyan-500/20 text-sm text-slate-300">Caricamento...</div>
+            <div>
+                <h3 class="font-bold text-pink-300 mb-2">I giorni del viaggio</h3>
+                <div id="meteo-trip" class="grid sm:grid-cols-3 gap-3"></div>
+            </div>
+            <div>
+                <h3 class="font-bold text-cyan-300 mb-2">Prossimi giorni</h3>
+                <div id="meteo-days" class="flex gap-3 overflow-x-auto pb-2"></div>
+            </div>
+            <p class="text-[10px] text-slate-500">Dati meteo: <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="underline">Open-Meteo.com</a> (licenza CC BY 4.0). Le previsioni sono indicative: ricontrollate prima di partire.</p>
+        </section>
+
         <section id="tab-chat" class="tab-content hidden space-y-4">
             <div>
                 <h2 class="text-2xl font-bold flex items-center gap-2"><i class="fa-solid fa-comments text-cyan-400"></i> Chat</h2>
@@ -631,7 +661,7 @@ header.glass-panel{box-shadow:0 0 calc(var(--hype)*60px) rgba(236,72,153,calc(va
     <div id="privacyModal" class="hidden fixed inset-0 bg-slate-950/95 overflow-y-auto p-4" style="z-index:70">
         <div class="glass-panel rounded-2xl p-6 max-w-2xl mx-auto my-6 space-y-3 text-xs md:text-sm text-slate-300">
             <h2 class="text-xl font-black text-cyan-300">Informativa sulla privacy</h2>
-            <p class="text-slate-500">Ai sensi degli artt. 13-14 del Regolamento UE 2016/679 (GDPR). Ultimo aggiornamento: 13 novembre 2026.</p>
+            <p class="text-slate-500">Ai sensi degli artt. 13-14 del Regolamento UE 2016/679 (GDPR). Ultimo aggiornamento: 29 novembre 2026.</p>
             <h3 class="font-bold text-slate-100">1. Titolare del trattamento</h3>
             <p>Matteo Alotta, organizzatore del viaggio “Piancasballo Season #2”. Per qualsiasi richiesta puoi contattarlo direttamente attraverso i canali abituali del gruppo.</p>
             <h3 class="font-bold text-slate-100">2. Quali dati trattiamo</h3>
@@ -641,7 +671,7 @@ header.glass-panel{box-shadow:0 0 calc(var(--hype)*60px) rgba(236,72,153,calc(va
             <h3 class="font-bold text-slate-100">4. Chi può vedere i dati</h3>
             <p>Solo i partecipanti autorizzati dal titolare vedono il tuo nome, le tue foto, i tuoi messaggi e le tue modifiche. La tua email non viene mostrata agli altri partecipanti. I dati non sono pubblici e non vengono venduti né usati per pubblicità. Carica solo foto che puoi condividere con il gruppo e non pubblicare foto di altre persone senza il loro consenso.</p>
             <h3 class="font-bold text-slate-100">5. Fornitori e trasferimenti</h3>
-            <p>I dati sono conservati su Google Firebase (Authentication e Firestore), forniti da Google. Il sito è ospitato su GitHub Pages e carica font e librerie da servizi esterni (Google Fonts, cdnjs, Tailwind CSS, Font Awesome), che possono ricevere il tuo indirizzo IP. Alcuni di questi fornitori hanno sede fuori dall'Unione Europea: il trasferimento avviene con le garanzie previste dalla normativa (decisioni di adeguatezza o clausole contrattuali standard).</p>
+            <p>I dati sono conservati su Google Firebase (Authentication e Firestore), forniti da Google. Il sito è ospitato su GitHub Pages e carica font e librerie da servizi esterni (Google Fonts, cdnjs, Tailwind CSS, Font Awesome) e i dati meteo da Open-Meteo, che possono ricevere il tuo indirizzo IP. Alcuni di questi fornitori hanno sede fuori dall'Unione Europea: il trasferimento avviene con le garanzie previste dalla normativa (decisioni di adeguatezza o clausole contrattuali standard).</p>
             <h3 class="font-bold text-slate-100">6. Conservazione</h3>
             <p>I dati sono conservati per il tempo necessario a organizzare e vivere il viaggio e a condividere le foto; poi account e contenuti vengono cancellati. I messaggi della chat vengono eliminati automaticamente dopo 30 giorni. Puoi chiedere la cancellazione in qualsiasi momento.</p>
             <h3 class="font-bold text-slate-100">7. Archiviazione nel browser</h3>
@@ -662,6 +692,14 @@ header.glass-panel{box-shadow:0 0 calc(var(--hype)*60px) rgba(236,72,153,calc(va
             <p class="mt-3 text-sm text-slate-400 w-line" style="animation-delay:.7s">Piancasballo Season #2</p>
         </div>
         <canvas id="w-ski" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+    </div>
+
+    <div id="mapView" class="hidden fixed inset-0 bg-slate-950 flex-col" style="z-index:75">
+        <div class="flex justify-between items-center p-3 border-b border-slate-800">
+            <span class="text-sm font-bold text-indigo-300">Skimap di Piancavallo</span>
+            <button onclick="closeMap()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-bold rounded-lg text-slate-200">Chiudi</button>
+        </div>
+        <div class="flex-1 overflow-auto" style="touch-action:pan-x pan-y pinch-zoom"><img src="skimap.jpg" alt="Skimap di Piancavallo" style="max-width:none;width:max(180vw,1400px)"></div>
     </div>
 
     <div id="lightbox" class="hidden fixed inset-0 bg-slate-950/90 flex-col items-center justify-center p-4 gap-3" style="z-index:55" onclick="if(event.target===this)closeLightbox()">
@@ -806,7 +844,7 @@ header.glass-panel{box-shadow:0 0 calc(var(--hype)*60px) rgba(236,72,153,calc(va
             }
 
             let skipassVal = skipassChecked ? 22 : 0;
-            let assVal = assChecked ? 6 : 0;
+            let assVal = assChecked ? 3.5 : 0;
             const extraInput = document.getElementById('calc-extra');
             let extraVal = extraInput ? Math.max(0, parseFloat(extraInput.value) || 0) : 0;
 
@@ -820,7 +858,7 @@ header.glass-panel{box-shadow:0 0 calc(var(--hype)*60px) rgba(236,72,153,calc(va
             document.getElementById('summary-viveri').innerText = "20 €";
             document.getElementById('summary-nolo').innerText = noloVal + " €";
             document.getElementById('summary-skipass').innerText = skipassVal + " €";
-            document.getElementById('summary-ass').innerText = assVal + " €";
+            document.getElementById('summary-ass').innerText = assVal.toFixed(2) + " €";
             document.getElementById('summary-extra').innerText = extraVal.toFixed(2) + " €";
 
             const budgetWarning = document.getElementById('budget-warning');
@@ -1393,10 +1431,61 @@ function skiRun() {
   })(performance.now());
 }
 
+/* ---------- METEO E SKIMAP ---------- */
+function wx(c) {
+  if (c === 0) return ['Sereno', 'fa-sun'];
+  if (c <= 2) return ['Poco nuvoloso', 'fa-cloud-sun'];
+  if (c === 3) return ['Coperto', 'fa-cloud'];
+  if (c <= 48) return ['Nebbia', 'fa-smog'];
+  if (c <= 57) return ['Pioggerella', 'fa-cloud-rain'];
+  if (c <= 67) return ['Pioggia', 'fa-cloud-showers-heavy'];
+  if (c <= 77) return ['Neve', 'fa-snowflake'];
+  if (c <= 82) return ['Rovesci', 'fa-cloud-showers-heavy'];
+  if (c <= 86) return ['Rovesci di neve', 'fa-snowflake'];
+  return ['Temporale', 'fa-cloud-bolt'];
+}
+const dLabel = iso => new Date(iso + 'T12:00:00').toLocaleDateString('it-IT', {weekday: 'short', day: 'numeric', month: 'short'});
+function dayCard(j, i) {
+  const d = j.daily, w = wx(d.weather_code[i]), sn = d.snowfall_sum[i], pr = d.precipitation_probability_max ? d.precipitation_probability_max[i] : null;
+  return '<div class="glass-card rounded-xl p-3 text-center min-w-[104px] shrink-0"><div class="text-[11px] font-bold text-slate-300 capitalize">' + dLabel(d.time[i]) + '</div><i class="fa-solid ' + w[1] + ' text-2xl text-cyan-300 my-2"></i><div class="text-sm font-black text-white">' + Math.round(d.temperature_2m_max[i]) + '° <span class="text-slate-400 font-semibold">' + Math.round(d.temperature_2m_min[i]) + '°</span></div><div class="text-[10px] text-slate-400 mt-1">' + w[0] + '</div><div class="text-[10px] text-slate-300 mt-1">' + (sn > 0 ? 'neve ' + (Math.round(sn * 10) / 10) + ' cm' : 'niente neve') + (pr == null ? '' : ' · ' + Math.round(pr) + '%') + '</div><div class="text-[10px] text-slate-400">vento ' + Math.round(d.wind_speed_10m_max[i]) + ' km/h</div></div>';
+}
+function renderMeteo(j) {
+  const c = j.current, w = wx(c.weather_code);
+  $('meteo-now').innerHTML = '<div class="flex items-center gap-4"><i class="fa-solid ' + w[1] + ' text-5xl text-cyan-300"></i><div><div class="text-4xl font-black text-white">' + Math.round(c.temperature_2m) + '°</div><div class="text-sm text-slate-300">' + w[0] + ' · vento ' + Math.round(c.wind_speed_10m) + ' km/h' + (c.snowfall > 0 ? ' · neve ' + c.snowfall + ' cm/h' : '') + '</div></div></div>';
+  $('live-meteo').textContent = Math.round(c.temperature_2m) + '° · ' + w[0];
+  const t = j.daily.time;
+  $('meteo-trip').innerHTML = ['2026-12-22', '2026-12-23', '2026-12-24'].map(dt => {
+    const i = t.indexOf(dt);
+    if (i >= 0) return dayCard(j, i);
+    const from = new Date(Date.parse(dt + 'T12:00:00') - 15 * 864e5).toLocaleDateString('it-IT', {day: 'numeric', month: 'long'});
+    return '<div class="glass-card rounded-xl p-3 text-center"><div class="text-[11px] font-bold text-slate-300 capitalize">' + dLabel(dt) + '</div><i class="fa-solid fa-hourglass-half text-2xl text-slate-500 my-2"></i><div class="text-[11px] text-slate-400">Previsioni disponibili dal ' + from + '</div></div>';
+  }).join('');
+  $('meteo-days').innerHTML = t.map((_, i) => dayCard(j, i)).join('');
+}
+let meteoTimer = 0;
+async function loadMeteo() {
+  try {
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=46.1&longitude=12.52&elevation=1267&current=temperature_2m,weather_code,wind_speed_10m,snowfall&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FRome&forecast_days=16');
+    if (!r.ok) throw new Error(r.status);
+    renderMeteo(await r.json());
+  } catch (e) {
+    console.error(e);
+    $('meteo-now').textContent = 'Meteo non disponibile al momento. Riprova più tardi.';
+    $('live-meteo').textContent = 'non disponibile';
+  }
+  clearTimeout(meteoTimer); meteoTimer = setTimeout(loadMeteo, 30 * 60000);
+}
+function openMap() { const m = $('mapView'); m.classList.remove('hidden'); m.classList.add('flex'); }
+function closeMap() { const m = $('mapView'); m.classList.add('hidden'); m.classList.remove('flex'); }
+(function () {
+  const img = $('skimap-img'), miss = () => { $('skimap-box').removeAttribute('onclick'); $('skimap-box').innerHTML = '<p class="p-6 text-xs text-slate-400 text-center">Skimap non ancora caricata: aggiungi il file skimap.jpg nella cartella del sito.</p>'; };
+  img.onerror = miss; if (img.complete && img.naturalWidth === 0) miss();
+})();
+
 /* ---------- ASCOLTO DATI ---------- */
 function startListeners() {
   const err = e => console.error(e);
-  chatFirst = true; cleanupChat();
+  chatFirst = true; cleanupChat(); loadMeteo();
   unsubs.push(STATE.onSnapshot(s => {
     $('authGate').classList.add('hidden'); reveal();
     $('user-btn').classList.remove('hidden'); $('user-btn').classList.add('flex');
