@@ -573,6 +573,18 @@ header.glass-panel{box-shadow:0 0 calc(var(--hype)*60px) rgba(236,72,153,calc(va
                 <p class="text-xs text-slate-400">Previsioni in quota (circa 1.270 m), aggiornate ogni 30 minuti.</p>
             </div>
             <div id="meteo-now" class="glass-panel rounded-2xl p-5 border border-cyan-500/20 text-sm text-slate-300">Caricamento...</div>
+            <div class="glass-panel rounded-2xl p-5 border border-pink-500/30 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-bold text-pink-300"><i class="fa-solid fa-satellite-dish mr-2"></i>WRF di Boz · 2,5 km</h3>
+                    <span id="wrf-info" class="text-[11px] text-slate-400"></span>
+                </div>
+                <div id="wrf-warn" class="hidden text-xs text-amber-300"></div>
+                <div id="wrf-chips" class="flex flex-wrap gap-2"></div>
+                <div id="wrf-view" class="rounded-xl overflow-hidden bg-slate-900/60 border border-slate-700 min-h-[160px] flex items-center justify-center">
+                    <span id="wrf-msg" class="text-xs text-slate-400 p-6">Caricamento previsioni...</span>
+                </div>
+                <p id="wrf-cap" class="text-[11px] text-slate-400"></p>
+            </div>
             <div>
                 <h3 class="font-bold text-pink-300 mb-2">I giorni del viaggio</h3>
                 <div id="meteo-trip" class="grid sm:grid-cols-3 gap-3"></div>
@@ -663,7 +675,7 @@ header.glass-panel{box-shadow:0 0 calc(var(--hype)*60px) rgba(236,72,153,calc(va
     <div id="privacyModal" class="hidden fixed inset-0 bg-slate-950/95 overflow-y-auto p-4" style="z-index:70">
         <div class="glass-panel rounded-2xl p-6 max-w-2xl mx-auto my-6 space-y-3 text-xs md:text-sm text-slate-300">
             <h2 class="text-xl font-black text-cyan-300">Informativa sulla privacy</h2>
-            <p class="text-slate-500">Ai sensi degli artt. 13-14 del Regolamento UE 2016/679 (GDPR). Ultimo aggiornamento: 29 novembre 2026.</p>
+            <p class="text-slate-500">Ai sensi degli artt. 13-14 del Regolamento UE 2016/679 (GDPR). Ultimo aggiornamento: 2 dicembre 2026.</p>
             <h3 class="font-bold text-slate-100">1. Titolare del trattamento</h3>
             <p>Matteo Alotta, organizzatore del viaggio “Piancasballo Season #2”. Per qualsiasi richiesta puoi contattarlo direttamente attraverso i canali abituali del gruppo.</p>
             <h3 class="font-bold text-slate-100">2. Quali dati trattiamo</h3>
@@ -1458,6 +1470,7 @@ function renderMeteo(j) {
 }
 let meteoTimer = 0;
 async function loadMeteo() {
+  loadWrf();
   try {
     const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=46.1&longitude=12.52&elevation=1267&current=temperature_2m,weather_code,wind_speed_10m,snowfall&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FRome&forecast_days=16');
     if (!r.ok) throw new Error(r.status);
@@ -1483,6 +1496,58 @@ window.addEventListener('resize', () => { $('skimap-wrap').style.maxHeight = (ma
   const img = $('skimap-img'), miss = () => { $('skimap-box').removeAttribute('onclick'); $('skimap-box').innerHTML = '<p class="p-6 text-xs text-slate-400 text-center">Skimap non ancora caricata: aggiungi il file skimap.jpg nella cartella del sito.</p>'; };
   img.onerror = miss; if (img.complete && img.naturalWidth === 0) miss();
 })();
+
+/* ---------- WRF DI BOZ ---------- */
+const WRF_BASE = 'https://panini-0123.github.io/wrf-piancavallo/';
+const WRF_VARS = {t2m: 'Temperatura', neve_attuale: 'Neve attuale', neve_cum: 'Neve accumulata', vento10m: 'Vento', nuvolosita_totale: 'Nuvolosità', umidita_relativa: 'Umidità', bulbo_umido: 'Bulbo umido', dewpoint: 'Dew point', zero_termico: 'Zero termico', precip_oraria: 'Precipitazione oraria'};
+let wrfData = null, wrfSel = 't2m', wrfShown = '';
+const wrfFmt = d => d.toLocaleString('it-IT', {timeZone: 'Europe/Rome', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+function renderWrf() {
+  const m = wrfData, run = String(m.run || ''), mm = run.match(/^(\d{4}-\d{2}-\d{2})_(\d{2})$/);
+  if (!mm || !Array.isArray(m.files)) { $('wrf-msg').textContent = 'Previsioni WRF non valide.'; return; }
+  const files = m.files.filter(f => /^[a-z0-9_]+\.gif$/.test(f)).map(f => f.slice(0, -4));
+  if (!files.length) { $('wrf-msg').textContent = 'Nessuna mappa disponibile.'; return; }
+  if (!files.includes(wrfSel)) wrfSel = files[0];
+  const t0 = new Date(mm[1] + 'T' + mm[2] + ':00:00Z');
+  let a = new Date(m.valid_from), b = new Date(m.valid_to);
+  if (isNaN(a) || isNaN(b)) { a = new Date(t0.getTime() + 36e5); b = new Date(t0.getTime() + 48 * 36e5); }
+  const pub = new Date(m.published_at), age = (Date.now() - pub.getTime()) / 36e5;
+  $('wrf-info').textContent = 'Aggiornato ' + wrfFmt(pub);
+  const warn = $('wrf-warn');
+  if (b.getTime() < Date.now()) { warn.textContent = 'Attenzione: questo run è già scaduto, il server non ha pubblicato dati più recenti.'; warn.classList.remove('hidden'); }
+  else if (age > 36) { warn.textContent = 'Attenzione: i dati hanno più di ' + Math.floor(age) + ' ore.'; warn.classList.remove('hidden'); }
+  else warn.classList.add('hidden');
+  const chips = $('wrf-chips'); chips.innerHTML = '';
+  files.forEach(id => {
+    const c = document.createElement('button');
+    c.textContent = WRF_VARS[id] || id;
+    c.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition ' + (id === wrfSel ? 'bg-pink-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
+    c.onclick = () => { wrfSel = id; renderWrf(); };
+    chips.appendChild(c);
+  });
+  const key = wrfSel + '|' + run;
+  if (key !== wrfShown) {
+    wrfShown = key;
+    const v = $('wrf-view'), msg = document.createElement('span'), im = new Image();
+    msg.className = 'text-xs text-slate-400 p-6'; msg.textContent = 'Caricamento animazione...';
+    v.innerHTML = ''; v.appendChild(msg);
+    im.className = 'w-full h-auto block'; im.alt = WRF_VARS[wrfSel] || wrfSel;
+    im.onload = () => { v.innerHTML = ''; v.appendChild(im); };
+    im.onerror = () => { msg.textContent = 'Impossibile caricare questa mappa.'; };
+    im.src = WRF_BASE + wrfSel + '.gif?v=' + encodeURIComponent(run);
+  }
+  $('wrf-cap').textContent = 'Valido da ' + wrfFmt(a) + ' a ' + wrfFmt(b) + '. Elaborazione WRF di Boz su dati GFS (NOAA). Le previsioni vanno prese come indicative.';
+}
+async function loadWrf() {
+  try {
+    const r = await fetch(WRF_BASE + 'manifest.json?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw new Error(r.status);
+    wrfData = await r.json(); renderWrf();
+  } catch (e) {
+    console.error(e);
+    if (!wrfData) $('wrf-msg').textContent = 'Previsioni WRF non disponibili al momento.';
+  }
+}
 
 /* ---------- ASCOLTO DATI ---------- */
 function startListeners() {
