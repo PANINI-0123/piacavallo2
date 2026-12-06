@@ -1499,13 +1499,16 @@ window.addEventListener('resize', () => { $('skimap-wrap').style.maxHeight = (ma
 
 /* ---------- WRF DI BOZ ---------- */
 const WRF_BASE = 'https://panini-0123.github.io/wrf-piancavallo/';
-const WRF_VARS = {t2m: 'Temperatura', neve_attuale: 'Neve attuale', neve_cum: 'Neve accumulata', vento10m: 'Vento', nuvolosita_totale: 'Nuvolosità', umidita_relativa: 'Umidità', bulbo_umido: 'Bulbo umido', dewpoint: 'Dew point', zero_termico: 'Zero termico', precip_oraria: 'Precipitazione oraria'};
+const WRF_VARS = {t2m: 'Temperatura', neve_attuale: 'Neve attuale', neve_cum: 'Neve accumulata', vento10m: 'Vento', nuvolosita_totale: 'Nuvolosità', umidita_relativa: 'Umidità', bulbo_umido: 'Bulbo umido', dewpoint: 'Dew point', zero_termico: 'Zero termico', precip_oraria: 'Precipitazione oraria', meteogramma_piancavallo: 'Meteogramma Piancavallo', skewt_piancavallo: 'Profilo verticale Piancavallo'};
+const WRF_HINT = {meteogramma_piancavallo: 'Andamento nel tempo delle grandezze meteo a Piancavallo.', skewt_piancavallo: "Profilo verticale dell'atmosfera sopra Piancavallo (diagramma Skew-T), animato lungo tutta la previsione."};
 let wrfData = null, wrfSel = 't2m', wrfShown = '';
 const wrfFmt = d => d.toLocaleString('it-IT', {timeZone: 'Europe/Rome', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
 function renderWrf() {
   const m = wrfData, run = String(m.run || ''), mm = run.match(/^(\d{4}-\d{2}-\d{2})_(\d{2})$/);
   if (!mm || !Array.isArray(m.files)) { $('wrf-msg').textContent = 'Previsioni WRF non valide.'; return; }
-  const files = m.files.filter(f => /^[a-z0-9_]+\.gif$/.test(f)).map(f => f.slice(0, -4));
+  const ext = {};
+  m.files.forEach(f => { const x = String(f).match(/^([a-z0-9_]+)\.(gif|png)$/); if (x && WRF_VARS[x[1]]) ext[x[1]] = x[2]; });
+  const files = Object.keys(WRF_VARS).filter(id => ext[id]);
   if (!files.length) { $('wrf-msg').textContent = 'Nessuna mappa disponibile.'; return; }
   if (!files.includes(wrfSel)) wrfSel = files[0];
   const t0 = new Date(mm[1] + 'T' + mm[2] + ':00:00Z');
@@ -1521,22 +1524,23 @@ function renderWrf() {
   files.forEach(id => {
     const c = document.createElement('button');
     c.textContent = WRF_VARS[id] || id;
-    c.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition ' + (id === wrfSel ? 'bg-pink-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
+    c.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition ' + (id === wrfSel ? 'bg-pink-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700') + (id.indexOf('_piancavallo') > 0 ? ' border border-indigo-400/50' : '');
     c.onclick = () => { wrfSel = id; renderWrf(); };
     chips.appendChild(c);
   });
   const key = wrfSel + '|' + run;
   if (key !== wrfShown) {
     wrfShown = key;
-    const v = $('wrf-view'), msg = document.createElement('span'), im = new Image();
+    const v = $('wrf-view'), msg = document.createElement('span'), im = new Image(), lnk = document.createElement('a');
     msg.className = 'text-xs text-slate-400 p-6'; msg.textContent = 'Caricamento animazione...';
     v.innerHTML = ''; v.appendChild(msg);
     im.className = 'w-full h-auto block'; im.alt = WRF_VARS[wrfSel] || wrfSel;
-    im.onload = () => { v.innerHTML = ''; v.appendChild(im); };
+    im.onload = () => { v.innerHTML = ''; lnk.appendChild(im); v.appendChild(lnk); };
     im.onerror = () => { msg.textContent = 'Impossibile caricare questa mappa.'; };
-    im.src = WRF_BASE + wrfSel + '.gif?v=' + encodeURIComponent(run);
+    const url = WRF_BASE + wrfSel + '.' + ext[wrfSel] + '?v=' + encodeURIComponent(run);
+    lnk.href = url; lnk.target = '_blank'; lnk.rel = 'noopener'; im.src = url;
   }
-  $('wrf-cap').textContent = 'Valido da ' + wrfFmt(a) + ' a ' + wrfFmt(b) + '. Elaborazione WRF di Boz su dati GFS (NOAA). Le previsioni vanno prese come indicative.';
+  $('wrf-cap').textContent = (WRF_HINT[wrfSel] ? WRF_HINT[wrfSel] + ' ' : '') + 'Valido da ' + wrfFmt(a) + ' a ' + wrfFmt(b) + '. Tocca l\'immagine per aprirla a schermo intero. Elaborazione WRF di Boz su dati GFS (NOAA); previsioni indicative.';
 }
 async function loadWrf() {
   try {
